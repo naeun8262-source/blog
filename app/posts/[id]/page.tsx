@@ -8,6 +8,7 @@ import Link from "next/link"
 type Post = {
   id: string
   title: string
+  excerpt: string
   content: string
   category: string
   image_url: string
