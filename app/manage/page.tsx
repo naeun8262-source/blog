@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { createClient } from "@/utils/supabase/client"
 import Image from "next/image"
 import Link from "next/link"
@@ -19,27 +19,27 @@ export default function ManagePage() {
   const [loading, setLoading] = useState(true)
   const supabase = createClient()
 
-  useEffect(() => {
-    fetchMyPosts()
-  }, [])
-
-  async function fetchMyPosts() {
+  const fetchMyPosts = useCallback(async () => {
     setLoading(true)
     const { data: { user } } = await supabase.auth.getUser()
-    
+
     if (user) {
       const { data, error } = await supabase
         .from("posts")
         .select("*")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
-        
+
       if (!error && data) {
         setPosts(data)
       }
     }
     setLoading(false)
-  }
+  }, [supabase])
+
+  useEffect(() => {
+    fetchMyPosts()
+  }, [fetchMyPosts])
 
   async function handleDelete(id: string) {
     if (!confirm("정말 이 게시글을 삭제하시겠습니까?")) return

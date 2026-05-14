@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { createClient } from "@/utils/supabase/client"
 import Image from "next/image"
 import Link from "next/link"
@@ -26,11 +26,7 @@ export default function Home() {
 
   const supabase = createClient()
 
-  useEffect(() => {
-    fetchPosts()
-  }, [activeCategory, currentPage])
-
-  async function fetchPosts() {
+  const fetchPosts = useCallback(async () => {
     setLoading(true)
     let query = supabase
       .from("posts")
@@ -54,7 +50,11 @@ export default function Home() {
       }
     }
     setLoading(false)
-  }
+  }, [activeCategory, currentPage, supabase])
+
+  useEffect(() => {
+    fetchPosts()
+  }, [fetchPosts])
 
   const handleCategoryChange = (category: string) => {
     setActiveCategory(category)
